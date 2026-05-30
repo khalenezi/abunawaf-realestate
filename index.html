@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>نظام إدارة العقارات - لـ أبو نواف</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brown-700: #5D4037;
+            --brown-500: #795548;
+            --brown-400: #8D6E63;
+            --brown-100: #D7CCC8;
+            --brown-50: #EFEBE9;
+            --sand-light: #FFF8F0;
+            --sand: #F5EDDF;
+            --green-dark: #2E7D32;
+            --green-light: #E8F5E9;
+            --green-border: #66BB6A;
+            --blue-dark: #1565C0;
+            --blue-light: #E3F2FD;
+            --blue-border: #42A5F5;
+            --red-dark: #C62828;
+            --red-light: #FFEBEE;
+            --red-border: #EF5350;
+            --purple-dark: #6A1B9A;
+            --purple-light: #F3E5F5;
+            --purple-border: #AB47BC;
+            --radius: 14px;
+            --radius-sm: 10px;
+            --shadow: 0 2px 12px rgba(93,64,55,0.1);
+            --shadow-lg: 0 8px 30px rgba(93,64,55,0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(170deg, var(--sand-light) 0%, var(--sand) 60%, #EDE4D3 100%);
+            color: #3E2723;
+            min-height: 100vh;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            background: linear-gradient(135deg, var(--brown-700) 0%, var(--brown-500) 50%, var(--brown-400) 100%);
+            padding: 16px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(93,64,55,0.3);
+            text-align: center;
+        }
+        .header h1 { font-size: 20px; font-weight: 800; color: #fff; line-height: 1.2; }
+        .header p { font-size: 12px; color: var(--brown-100); margin-top: 4px; }
+
+        /* ===== NAV TABS ===== */
+        .nav-tabs {
+            display: flex;
+            background: #fff;
+            margin: 16px auto;
+            max-width: 600px;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--brown-50);
+        }
+        .tab {
+            flex: 1;
+            padding: 12px 6px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--brown-700);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        .tab.active {
+            background: var(--brown-700);
+            color: #fff;
+        }
+
+        /* ===== MAIN ===== */
+        .main { max-width: 600px; margin: 0 auto; padding: 0 16px 100px; }
+
+        /* ===== LOADER ===== */
+        .loader {
+            position: fixed;
+            inset: 0;
+            background: rgba(255,255,255,0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            flex-direction: column;
+            font-weight: 700;
+            color: var(--brown-700);
+        }
+        .loader-icon { font-size: 40px; margin-bottom: 10px; animation: spin 2s linear infinite; }
+
+        /* ===== STATS BAR ===== */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+        .stat-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 10px 4px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--brown-50);
+        }
+        .stat-num { font-size: 18px; font-weight: 800; display: block; }
+        .stat-label { font-size: 10px; color: var(--brown-400); margin-top: 4px; display: block; }
+
+        /* ===== SEARCH BOX ===== */
+        .search-box {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--brown-100);
+            border-radius: var(--radius-sm);
+            font-family: 'Cairo', sans-serif;
+            font-size: 14px;
+            background: #fff;
+            outline: none;
+            margin-bottom: 16px;
+        }
+
+        /* ===== FORM WRAP ===== */
+        .form-wrap {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--brown-50);
+        }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .field { display: flex; flex-direction: column; gap: 4px; }
+        .field.full { grid-column: 1 / -1; }
+        .field label { font-size: 13px; font-weight: 700; color: var(--brown-700); }
+        .field input, .field select, .field textarea {
+            padding: 11px 14px;
+            border: 2px solid var(--brown-100);
+            border-radius: var(--radius-sm);
+            font-family: 'Cairo', sans-serif;
+            font-size: 14px;
+            background: #FAFAF8;
+            outline: none;
+        }
+
+        /* ===== PROPERTY CARDS ===== */
+        .card {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--brown-50);
+            margin-bottom: 12px;
+            border-right: 6px solid var(--brown-700);
+        }
+        .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .card-type { font-size: 16px; font-weight: 700; color: var(--brown-700); }
+        .badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; border: 1px solid; }
+        .badge-available { background: var(--green-light); color: var(--green-dark); border-color: var(--green-border); }
+        .badge-sold { background: var(--blue-light); color: var(--blue-dark); border-color: var(--blue-border); }
+        .badge-cancelled { background: var(--red-light); color: var(--red-dark); border-color: var(--red-border); }
+        .badge-deleted { background: var(--purple-light); color: var(--purple-dark); border-color: var(--purple-border); }
+        
+        .card-info { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+        .card-row { font-size: 13px; color: var(--brown-600); }
+        .card-price { font-size: 18px; font-weight: 800; color: var(--green-dark); margin-top: 6px; }
+        
+        .actions { display: flex; gap: 6px; margin-top: 12px; border-top: 1px solid var(--brown-50); padding-top: 10px; }
+        .btn {
+            flex: 1; padding: 10px 4px; border: none; border-radius: var(--radius-sm);
+            font-family: 'Cairo'; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 2px;
+        }
+        .btn-submit { background: var(--brown-700); color: white; width: 100%; padding: 14px; font-size: 15px; margin-top: 10px;}
+        .btn-sold { background: var(--blue-light); color: var(--blue-dark); }
+        .btn-cancel { background: var(--red-light); color: var(--red-dark); }
+        .btn-hide { background: var(--purple-light); color: var(--purple-dark); }
+        .btn-restore { background: var(--green-light); color: var(--green-dark); width: 100%; padding: 12px; font-size: 14px; }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div id="loading" class="loader">
+    <div class="loader-icon">⏳</div>
+    <div>جاري تحديث قاعدة البيانات...</div>
+</div>
+
+<header class="header">
+    <h1>إدارة عقارات مبيعات أبو نواف</h1>
+    <p>لوحة التحكم متزامنة مع Google Sheets</p>
+</header>
+
+<div class="nav-tabs">
+    <div id="tabList" class="tab active" onclick="showTab('list')">📋 العقارات المعروضة</div>
+    <div id="tabAdd" class="tab" onclick="showTab('add')">➕ إضافة جديد</div>
+    <div id="tabArchive" class="tab" onclick="showTab('archive')">📂 أرشيف المخفيات</div>
+</div>
+
+<main class="main">
+    <div id="viewList">
+        <div class="stats">
+            <div class="stat-card"><span id="statAvailable" style="color:var(--green-dark)">0</span><span class="stat-label">المعروض</span></div>
+            <div class="stat-card"><span id="statSold" style="color:var(--blue-dark)">0</span><span class="stat-label">تم البيع</span></div>
+            <div class="stat-card"><span id="statCancelled" style="color:var(--red-dark)">0</span><span class="stat-label">ملغي</span></div>
+            <div class="stat-card"><span id="statDeleted" style="color:var(--purple-dark)">0</span><span class="stat-label">المخفي</span></div>
+        </div>
+        
+        <input type="text" id="search" class="search-box" placeholder="🔍 ابحث بالمدينة، الحي، النوع، أو الملاحظات..." onkeyup="render()">
+        <div id="listContainer"></div>
+    </div>
+
+    <div id="viewArchive" style="display:none">
+        <div style="margin-bottom: 12px; font-size: 14px; color: var(--purple-dark); font-weight: bold; text-align: center;">📂 هنا تظهر العقارات المؤرشفة والمخفية مع توضيح سبب الحذف</div>
+        <div id="archiveContainer"></div>
+    </div>
+
+    <div id="viewAdd" style="display:none">
+        <div class="form-wrap">
+            <div class="form-grid">
+                <div class="field">
+                    <label>نوع العقار *</label>
+                    <select id="fType">
+                        <option>فلة</option><option>شقة</option><option>أرض</option><option>دور</option>
+                        <option>دوبلكس</option><option>مكتب</option><option>محل تجاري</option><option>عمارة</option><option>استراحة</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>المساحة (م²) *</label>
+                    <input type="number" id="fArea" placeholder="500">
+                </div>
+                <div class="field">
+                    <label>المدينة *</label>
+                    <input type="text" id="fCity" placeholder="الرياض">
+                </div>
+                <div class="field">
+                    <label>الحي</label>
+                    <input type="text" id="fDistrict" placeholder="النرجس">
+                </div>
+                <div class="field">
+                    <label>الاتجاه</label>
+                    <select id="fDirection">
+                        <option>شمال</option><option>جنوب</option><option>شرق</option><option>غرب</option>
+                        <option>شمال شرقي</option><option>شمال غربي</option><option>جنوب شرقي</option><option>جنوب غربي</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>عرض الشارع (م)</label>
+                    <input type="number" id="fStreet" placeholder="20">
+                </div>
+                <div class="field">
+                    <label>السعر (ريال) *</label>
+                    <input type="number" id="fPrice" placeholder="1500000">
+                </div>
+                <div class="field">
+                    <label>عدد الغرف</label>
+                    <input type="number" id="fRooms" placeholder="5">
+                </div>
+                <div class="field full">
+                    <label>ملاحظات إضافية</label>
+                    <textarea id="fNotes" rows="3" placeholder="تفاصيل العقار..."></textarea>
+                </div>
+            </div>
+            <button class="btn btn-submit" onclick="save()">💾 حفظ العقار وتحديث القاعدة</button>
+        </div>
+    </div>
+</main>
+
+<script>
+    const URL = "https://script.google.com/macros/s/AKfycbz2LNNeuQXe2-BLGuoQxOiC2unsPUaUSiYC29oePE2iCD6U7ThpI1FjNEfoACsOyUVBtw/exec";
+    let propertiesData = [];
+    const ICONS = { 'فلة':'🏡','شقة':'🏢','أرض':'🌍','عمارة':'🏗️','دور':'🏠','دوبلكس':'🏘️','مكتب':'🏛️','محل تجاري':'🏪','استراحة':'⛺' };
+
+    async function load() {
+        toggleLoader(true);
+        try {
+            const res = await fetch(URL);
+            propertiesData = await res.json();
+            render();
+            renderArchive();
+            updateStats();
+        } catch (e) { alert("خطأ في جلب البيانات الحديثة"); }
+        toggleLoader(false);
+    }
+
+    function updateStats() {
+        document.getElementById('statAvailable').innerText = propertiesData.filter(p => p[10] === 'معروض' || !p[10]).length;
+        document.getElementById('statSold').innerText = propertiesData.filter(p => p[10] === 'تم البيع').length;
+        document.getElementById('statCancelled').innerText = propertiesData.filter(p => p[10] === 'ملغي').length;
+        // حساب أي عقار يبدأ بكلمة "محذوف"
+        document.getElementById('statDeleted').innerText = propertiesData.filter(p => String(p[10]).startsWith('محذوف')).length;
+    }
+
+    function render() {
+        const query = document.getElementById('search').value.toLowerCase();
+        const container = document.getElementById('listContainer');
+        container.innerHTML = '';
+        
+        // استثناء كل أنواع المخفيات والمحذوفات من القائمة النشطة
+        const filtered = propertiesData.filter(p => !String(p[10]).startsWith('محذوف') && 
+            (p[2].toLowerCase().includes(query) || p[4].toLowerCase().includes(query) || p[5].toLowerCase().includes(query) || (p[11] && p[11].toLowerCase().includes(query))));
+
+        if(filtered.length === 0) {
+            container.innerHTML = '<p style="text-align:center; color:#8D6E63; margin-top:20px;">لا توجد نتائج مطابقة للبحث</p>';
+            return;
+        }
+
+        filtered.reverse().forEach(p => {
+            const status = p[10] || 'معروض';
+            const badgeStyle = status === 'تم البيع' ? 'badge-sold' : status === 'ملغي' ? 'badge-cancelled' : 'badge-available';
+            const propIcon = ICONS[p[2]] || '🏠';
+
+            container.innerHTML += `
+                <div class="card" style="border-right-color: ${status === 'تم البيع' ? 'var(--blue-dark)' : status === 'ملغي' ? 'var(--red-dark)' : 'var(--green-dark)'}">
+                    <div class="card-top">
+                        <span class="card-type">${propIcon} ${p[2]}</span>
+                        <span class="badge ${badgeStyle}">${status}</span>
+                    </div>
+                    <div class="card-info">
+                        <div class="card-row">📍 ${p[5] ? p[5] + '، ' : ''}${p[4]}</div>
+                        <div class="card-row">📐 ${Number(p[3]).toLocaleString('ar-SA')} م² ${p[7] ? ' | 🛣️ شارع ' + p[7] + ' م' : ''} ${p[6] ? ' | 🧭 ' + p[6] : ''}</div>
+                        ${p[9] ? `<div class="card-row">🛏️ عدد الغرف: ${p[9]}</div>` : ''}
+                        ${p[11] ? `<div class="card-row" style="color:var(--brown-400); font-style:italic; margin-top:4px;">📝 ${p[11]}</div>` : ''}
+                    </div>
+                    <div class="card-price">${Number(p[8]).toLocaleString('ar-SA')} ريال</div>
+                    <div class="actions">
+                        <button class="btn btn-sold" onclick="update('${p[0]}','تم البيع')" ${status === 'تم البيع' ? 'disabled' : ''}>✅ تم البيع</button>
+                        <button class="btn btn-cancel" onclick="update('${p[0]}','ملغي')" ${status === 'ملغي' ? 'disabled' : ''}>🚫 إلغاء العرض</button>
+                        <button class="btn btn-hide" onclick="archiveProperty('${p[0]}', '${status}')">🗑️ إخفاء العقار</button>
+                    </div>
+                </div>`;
+        });
+    }
+
+    function renderArchive() {
+        const container = document.getElementById('archiveContainer');
+        container.innerHTML = '';
+        
+        // جلب العقارات المخفية فقط
+        const archived = propertiesData.filter(p => String(p[10]).startsWith('محذوف'));
+
+        if(archived.length === 0) {
+            container.innerHTML = '<p style="text-align:center; color:#8D6E63; margin-top:4px;">الأرشيف فارغ حالياً</p>';
+            return;
+        }
+
+        archived.reverse().forEach(p => {
+            const statusText = p[10];
+            let reason = "غير محدد";
+            
+            // تحديد سبب الحذف بناء على القيمة المخزنة
+            if (statusText === "محذوف_تم البيع") reason = "🟢 تم بيع العقار بنجاح وتمت أرشفته";
+            else if (statusText === "محذوف_ملغي") reason = "🔴 إلغاء العرض من قِبل المالك";
+            else if (statusText === "محذوف") reason = "⚪ تم إخفاؤه مباشرة بدون تحديد تغيير الحالة";
+
+            const propIcon = ICONS[p[2]] || '🏠';
+
+            container.innerHTML += `
+                <div class="card" style="border-right-color: var(--purple-dark); opacity: 0.85;">
+                    <div class="card-top">
+                        <span class="card-type">${propIcon} ${p[2]} (مؤرشف)</span>
+                        <span class="badge badge-deleted">مخفي</span>
+                    </div>
+                    <div style="background: var(--purple-light); color: var(--purple-dark); padding: 6px var(--radius-sm); border-radius: var(--radius-sm); font-size: 12px; font-weight: bold; margin-bottom: 10px;">
+                        سبب الإخفاء: ${reason}
+                    </div>
+                    <div class="card-info">
+                        <div class="card-row">📍 ${p[5] ? p[5] + '، ' : ''}${p[4]}</div>
+                        <div class="card-row">💰 السعر: ${Number(p[8]).toLocaleString('ar-SA')} ريال | 📐 ${p[3]} م²</div>
+                    </div>
+                    <div class="actions">
+                        <button class="btn btn-restore" onclick="restoreProperty('${p[0]}')">🔄 استرجاع اللوحة وعرضه بالقائمة الرئيسية</button>
+                    </div>
+                </div>`;
+        });
+    }
+
+    async function archiveProperty(id, currentStatus) {
+        if(!confirm('هل أنت متأكد من نقل هذا العقار إلى أرشيف المخفيات؟')) return;
+        toggleLoader(true);
+        // نرسل الحالة متبوعة بالسبب المسجل لحفظه في عمود قوقل شيت (K)
+        const customAction = "محذوف_" + currentStatus;
+        const payload = {action: 'updateStatus', id: id, status: customAction};
+        await fetch(URL, { method: 'POST', body: JSON.stringify(payload) });
+        await load();
+    }
+
+    async function restoreProperty(id) {
+        if(!confirm('هل تريد استعادة هذا العقار وإعادته للمعروض؟')) return;
+        toggleLoader(true);
+        // إعادة الحالة إلى "معروض" ليرجع السجل نشطاً
+        const payload = {action: 'updateStatus', id: id, status: 'معروض'};
+        await fetch(URL, { method: 'POST', body: JSON.stringify(payload) });
+        await load();
+    }
+
+    async function save() {
+        const payload = { 
+            id: 'ID-' + Math.random().toString(36).substr(2, 9), 
+            createdAt: new Date().toLocaleDateString('ar-SA'), 
+            type: document.getElementById('fType').value, 
+            area: document.getElementById('fArea').value,
+            city: document.getElementById('fCity').value, 
+            district: document.getElementById('fDistrict').value, 
+            direction: document.getElementById('fDirection').value,
+            streetWidth: document.getElementById('fStreet').value,
+            price: document.getElementById('fPrice').value, 
+            rooms: document.getElementById('fRooms').value,
+            notes: document.getElementById('fNotes').value, 
+            status: 'معروض' 
+        };
+        
+        if(!payload.area || !payload.city || !payload.price) return alert("يرجى تعبئة الحقول الأساسية: المساحة، المدينة، والسعر");
+        
+        toggleLoader(true);
+        await fetch(URL, { method: 'POST', body: JSON.stringify(payload) });
+        
+        // تنظيف مدخلات النموذج
+        document.getElementById('fArea').value = '';
+        document.getElementById('fCity').value = '';
+        document.getElementById('fDistrict').value = '';
+        document.getElementById('fStreet').value = '';
+        document.getElementById('fPrice').value = '';
+        document.getElementById('fRooms').value = '';
+        document.getElementById('fNotes').value = '';
+
+        showTab('list');
+        await load();
+    }
+
+    async function update(id, action) {
+        if(!confirm('هل تريد تحديث حالة هذا العقار؟')) return;
+        toggleLoader(true);
+        const payload = {action: 'updateStatus', id: id, status: action};
+        await fetch(URL, { method: 'POST', body: JSON.stringify(payload) });
+        await load();
+    }
+
+    function showTab(t) {
+        document.getElementById('viewList').style.display = t === 'list' ? 'block' : 'none';
+        document.getElementById('viewAdd').style.display = t === 'add' ? 'block' : 'none';
+        document.getElementById('viewArchive').style.display = t === 'archive' ? 'block' : 'none';
+        
+        document.getElementById('tabList').className = t === 'list' ? 'tab active' : 'tab';
+        document.getElementById('tabAdd').className = t === 'add' ? 'tab active' : 'tab';
+        document.getElementById('tabArchive').className = t === 'archive' ? 'tab active' : 'tab';
+        
+        if(t === 'list' || t === 'archive') load();
+    }
+
+    function toggleLoader(show) { document.getElementById('loading').style.display = show ? 'flex' : 'none'; }
+
+    load();
+</script>
+</body>
+</html>
